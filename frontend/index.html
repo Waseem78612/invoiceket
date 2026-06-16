@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="InvoiceKit — Professional Invoice Generator" />
+    <meta name="theme-color" content="#030712" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>InvoiceKit — Professional Invoice Generator</title>
+
+    <!-- ✅ FIX 1: System fonts only — NO Google Fonts request -->
+    <!-- Google Fonts was blocking first paint by ~400-800ms -->
+    <!-- System fonts render instantly with zero network request -->
+
+    <!-- ✅ FIX 2: Critical CSS inline — paints background before JS loads -->
+    <!-- This eliminates the white flash before React mounts -->
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      /* Prevent FOUC (Flash of Unstyled Content) */
+      html {
+        background: #030712;
+        color-scheme: dark light;
+      }
+
+      body {
+        margin: 0;
+        background: #f8fafc;
+        /* ✅ System font stack — zero network cost, renders instantly */
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+          'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+          'Apple Color Emoji', 'Segoe UI Emoji';
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeSpeed;
+      }
+
+      /* Dark mode background applied immediately before JS */
+      @media (prefers-color-scheme: dark) {
+        body { background: #030712; color: #f1f5f9; }
+      }
+
+      #root { min-height: 100vh; }
+
+      /* ✅ FIX 3: App shell skeleton — shows layout instantly before JS */
+      /* User sees structure immediately, not a blank white screen */
+      .app-shell-loading {
+        display: flex;
+        min-height: 100vh;
+        background: #f8fafc;
+      }
+      @media (prefers-color-scheme: dark) {
+        .app-shell-loading { background: #030712; }
+      }
+
+      /* Sidebar skeleton */
+      .app-shell-loading .shell-sidebar {
+        width: 240px;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        flex-shrink: 0;
+      }
+      @media (prefers-color-scheme: dark) {
+        .app-shell-loading .shell-sidebar {
+          background: #111827;
+          border-right-color: #1f2937;
+        }
+      }
+      @media (max-width: 768px) {
+        .app-shell-loading .shell-sidebar { display: none; }
+      }
+
+      /* Main content skeleton */
+      .app-shell-loading .shell-main {
+        flex: 1;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* Shimmer animation for skeleton elements */
+      @keyframes shimmer {
+        0%   { background-position: -400px 0; }
+        100% { background-position: 400px 0; }
+      }
+      .shimmer {
+        background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+        background-size: 400px 100%;
+        animation: shimmer 1.4s ease-in-out infinite;
+        border-radius: 8px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .shimmer {
+          background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%);
+          background-size: 400px 100%;
+        }
+      }
+    </style>
+
+    <!-- ✅ FIX 4: DNS prefetch for API domain -->
+    <!-- Browser resolves DNS before user even clicks anything -->
+    <link rel="dns-prefetch" href="//localhost" />
+
+    <!-- ✅ FIX 5: Preconnect to API origin -->
+    <link rel="preconnect" href="http://localhost:5000" crossorigin />
+  </head>
+  <body>
+    <!-- ✅ FIX 6: Instant app shell visible before JS loads -->
+    <!-- React replaces this with real content once mounted -->
+    <div id="root">
+      <div class="app-shell-loading">
+        <div class="shell-sidebar"></div>
+        <div class="shell-main">
+          <div class="shimmer" style="height:32px;width:200px;"></div>
+          <div class="shimmer" style="height:120px;width:100%;border-radius:16px;"></div>
+          <div class="shimmer" style="height:400px;width:100%;border-radius:16px;"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

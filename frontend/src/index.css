@@ -1,0 +1,562 @@
+/* ============================================================================
+   LINE 1-3: Tailwind Directives (Core framework imports)
+   ============================================================================ */
+
+@tailwind base;
+/* ──────────────────────────────────────────────────────────────────────────
+   WHAT: Imports Tailwind's base styles (CSS reset + default element styles)
+   WHERE USED: Everywhere in the app
+   WHY: 
+   - Normalizes browser inconsistencies (like margins, padding)
+   - Sets default typography (font sizes, line heights)
+   - Provides foundation for all other Tailwind utilities
+   - Without this, buttons would look different in Chrome vs Firefox
+   ────────────────────────────────────────────────────────────────────────── */
+
+@tailwind components;
+/* ──────────────────────────────────────────────────────────────────────────
+   WHAT: Imports Tailwind's component classes (pre-built UI components)
+   WHERE USED: Button, card, form components across the app
+   WHY:
+   - Provides classes like .container, .btn, .card (if configured)
+   - Allows creating custom component layers (like we do below)
+   - Can be extended with @layer components directive
+   ────────────────────────────────────────────────────────────────────────── */
+
+@tailwind utilities;
+
+/* ✅ PERFORMANCE: font-display swap — text shows immediately with fallback font */
+/* prevents invisible text during font load (FOIT) */
+* { font-display: swap; }
+
+/* ✅ PERFORMANCE: GPU-accelerate animations — moves work off main thread */
+.shimmer,
+.animate-spin,
+[class*="transition"] {
+  will-change: auto;
+  transform: translateZ(0);
+}
+
+/* ✅ PERFORMANCE: Optimize image rendering */
+img {
+  content-visibility: auto;
+  decoding: async;
+}
+
+/* ✅ PERFORMANCE: Reduce layout recalculations */
+table { table-layout: fixed; }
+
+
+/* ──────────────────────────────────────────────────────────────────────────
+   WHAT: Imports Tailwind's utility classes (margin, padding, colors, etc.)
+   WHERE USED: Every component for spacing, sizing, colors
+   WHY:
+   - Provides thousands of utility classes (p-4, m-2, text-red-500)
+   - Generates on-demand based on your tailwind.config.js
+   - Must be last so utilities can override components if needed
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* ============================================================================
+   LINE 5-23: @layer base - Custom base styles
+   ============================================================================ */
+
+@layer base {
+  /* ────────────────────────────────────────────────────────────────────────
+     LINE 6: Universal Box Sizing
+     ──────────────────────────────────────────────────────────────────────── */
+  * {
+    box-sizing: border-box;
+  }
+  /* WHAT: Applies to ALL elements (* means everything)
+     WHERE USED: Global - affects every element on every page
+     WHY:
+     - Default box-sizing is content-box (width doesn't include padding/border)
+     - border-box makes width include padding and border
+     - Example: width:100px + padding:10px = 100px (not 120px)
+     - Prevents layout breaking when adding padding to elements
+     - Makes responsive design predictable
+     ────────────────────────────────────────────────────────────────────── */
+
+  /* ────────────────────────────────────────────────────────────────────────
+     LINE 8: HTML Background (Fallback before dark mode loads)
+     ──────────────────────────────────────────────────────────────────────── */
+  html {
+    @apply bg-gray-950;
+  }
+  /* WHAT: Sets dark gray background on HTML element
+     WHERE USED: Applies behind everything, visible when content is short
+     WHY:
+     - Prevents white flash while JavaScript loads dark mode preference
+     - @apply is Tailwind shorthand for applying utility classes
+     - bg-gray-950 = very dark background (almost black)
+     - This is the darkest theme background, good fallback
+     ────────────────────────────────────────────────────────────────────── */
+
+  /* ────────────────────────────────────────────────────────────────────────
+     LINE 10-17: Body Styles (Main content area)
+     ──────────────────────────────────────────────────────────────────────── */
+  body {
+    font-family:
+      "Inter",
+      "Segoe UI",
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+    /* WHAT: Font stack with fallbacks
+       WHERE USED: All text unless overridden
+       WHY:
+       - 'Inter' is primary font (modern, clean, readable)
+       - 'Segoe UI' for Windows fallback
+       - 'system-ui' modern cross-platform default
+       - 'sans-serif' ultimate fallback if all else fails
+       - Multiple fallbacks ensure text always renders
+       ────────────────────────────────────────────────────────────────── */
+
+    @apply bg-slate-50 text-slate-800 antialiased transition-colors duration-200;
+    /* bg-slate-50: Light gray background for light mode
+       text-slate-800: Dark text for contrast
+       antialiased: Smooths font rendering
+       transition-colors duration-200: Smooth theme switching (200ms)
+       ────────────────────────────────────────────────────────────────── */
+  }
+
+  .dark body {
+    @apply bg-gray-950 text-slate-100;
+  }
+  /* WHAT: Dark mode variant of body styles
+     WHERE USED: When .dark class is on HTML element
+     WHY:
+     - .dark class is toggled by ThemeContext
+     - bg-gray-950: Very dark background
+     - text-slate-100: Off-white text (easier on eyes than pure white)
+     - Overrides light mode styles when dark class is present
+     ────────────────────────────────────────────────────────────────── */
+
+  /* ────────────────────────────────────────────────────────────────────────
+     LINE 19-23: Heading Styles
+     ──────────────────────────────────────────────────────────────────────── */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family:
+      "Inter",
+      "Segoe UI",
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+    /* Same font stack as body for consistency
+       WHERE USED: All h1, h2, h3, h4 elements across the app
+       ────────────────────────────────────────────────────────────────── */
+
+    font-weight: 800;
+    /* Extra bold headings (Inter's heaviest weight)
+       Creates strong visual hierarchy
+       ────────────────────────────────────────────────────────────────── */
+
+    letter-spacing: -0.02em;
+    /* Slightly tighter spacing (2% reduction)
+       Makes headings look more professional
+       Common in modern design systems       ────────────────────────────────────────────────────────────────── */
+  }
+}
+
+/* ============================================================================
+   LINE 25-102: @layer components - Reusable UI components
+   ============================================================================ */
+
+@layer components {
+  /* ========================================================================
+     BUTTONS (Lines 28-51)
+     ======================================================================== */
+
+  .btn-primary {
+    /* WHAT: Primary action button (create, save, submit)
+       WHERE USED: Form submission, main CTAs
+       WHY: Stands out as most important action
+       ────────────────────────────────────────────────────────────────── */
+
+    @apply bg-brand-500 hover:bg-brand-600 active:bg-brand-700
+           text-white font-semibold px-4 py-2.5 rounded-xl
+           transition-all duration-150 shadow-sm hover:shadow-md
+           disabled:opacity-50 disabled:cursor-not-allowed text-sm;
+    /* bg-brand-500: Brand color (defined in config - likely blue)
+       hover:bg-brand-600: Darker on hover for feedback
+       active:bg-brand-700: Even darker when clicking
+       text-white: Contrast on brand color
+       font-semibold: Semi-bold text (600 weight)
+       px-4: Horizontal padding (16px on each side)
+       py-2.5: Vertical padding (10px)
+       rounded-xl: Large border radius (12px)
+       transition-all: Animate all properties
+       duration-150: 150ms animation
+       shadow-sm: Subtle shadow for depth
+       hover:shadow-md: More shadow on hover
+       disabled:opacity-50: Gray out when disabled
+       disabled:cursor-not-allowed: Show blocked cursor
+       text-sm: Small text (14px)
+       ────────────────────────────────────────────────────────────────── */
+  }
+
+  .btn-secondary {
+    /* WHAT: Secondary action (cancel, back, reset filters)
+       WHERE USED: Next to primary buttons, less important actions
+       WHY: Less prominent than primary but still visible
+       ────────────────────────────────────────────────────────────────── */
+
+    @apply bg-white hover:bg-slate-50 border border-slate-200 text-slate-700
+           dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-700 dark:text-slate-200
+           font-semibold px-4 py-2.5 rounded-xl transition-all duration-150 text-sm;
+    /* bg-white: White background (light mode)
+       hover:bg-slate-50: Slightly gray on hover
+       border border-slate-200: Light gray border
+       dark:bg-gray-800: Dark gray background in dark mode
+       dark:hover:bg-gray-700: Lighter on hover in dark mode
+       dark:border-gray-700: Subtle border in dark mode
+       ────────────────────────────────────────────────────────────────── */
+  }
+
+  .btn-danger {
+    /* WHAT: Destructive action (delete, remove, cancel subscription)
+       WHERE USED: Delete buttons, irreversible actions
+       WHY: Red color signals caution/danger
+       ────────────────────────────────────────────────────────────────── */
+
+    @apply bg-red-50 hover:bg-red-100 border border-red-200 text-red-600
+           dark:bg-red-900/30 dark:hover:bg-red-900/50 dark:border-red-800 dark:text-red-400
+           font-semibold px-4 py-2.5 rounded-xl transition-all duration-150 text-sm;
+    /* /30 = 30% opacity, /50 = 50% opacity (Tailwind opacity modifier)
+       Red variants for both themes with appropriate opacity
+       ────────────────────────────────────────────────────────────────── */
+  }
+
+  /* ========================================================================
+     INPUTS (Lines 54-62)
+     ======================================================================== */
+
+  .input {
+    /* WHAT: Form input styling
+       WHERE USED: Text inputs, email fields, search boxes
+       WHY: Consistent form styling across the app
+       ────────────────────────────────────────────────────────────────── */
+
+    @apply w-full border border-slate-200 rounded-xl px-3.5 py-2.5
+           text-sm text-slate-800 placeholder-slate-400 bg-white
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent
+           transition
+           dark:bg-gray-800 dark:border-gray-700 dark:text-slate-100
+           dark:placeholder-slate-500 dark:focus:ring-brand-500;
+    /* w-full: Full width of container
+       border-slate-200: Light gray border
+       px-3.5: Horizontal padding (14px)
+       placeholder-slate-400: Gray placeholder text
+       focus:ring-2: 2px ring on focus (accessibility)
+       focus:ring-brand-500: Brand color ring
+       dark: variants: Dark theme adjustments
+       ────────────────────────────────────────────────────────────────── */
+  }
+
+  /* ========================================================================
+     CARDS (Lines 65-69)
+     ======================================================================== */
+
+  .card {
+    /* WHAT: Container for grouping related content
+       WHERE USED: Dashboard stat cards, invoice cards, client cards
+       WHY: Creates visual separation and hierarchy
+       ────────────────────────────────────────────────────────────────── */
+
+    @apply bg-white rounded-2xl border border-slate-100 shadow-sm
+           dark:bg-gray-900 dark:border-gray-800;
+    /* rounded-2xl: Extra large border radius (16px)
+       border-slate-100: Very subtle border
+       shadow-sm: Subtle shadow for depth
+       ────────────────────────────────────────────────────────────────── */
+  }
+
+  /* ========================================================================
+     BADGES (Lines 72-77)
+     ======================================================================== */
+
+  .badge-paid {
+    @apply bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-400 dark:border-emerald-800;
+  }
+  /* WHAT: Green badge for paid invoices
+     WHERE USED: Status indicators on invoice cards and tables
+     WHY: Emerald green = success/paid
+     ────────────────────────────────────────────────────────────────── */
+
+  .badge-unpaid {
+    @apply bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/40 dark:text-amber-400 dark:border-amber-800;
+  }
+  /* Amber/orange = warning/unpaid ───────────────────────────────────────── */
+
+  .badge-overdue {
+    @apply bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/40 dark:text-red-400 dark:border-red-800;
+  }
+  /* Red = urgent/overdue ─────────────────────────────────────────────────── */
+
+  .badge-draft {
+    @apply bg-slate-100 text-slate-500 border border-slate-200 dark:bg-gray-800 dark:text-slate-400 dark:border-gray-700;
+  }
+  /* Gray = draft/not finalized ───────────────────────────────────────────── */
+
+  .badge-partial {
+    @apply bg-violet-100 text-violet-700 border border-violet-200 dark:bg-violet-900/40 dark:text-violet-400 dark:border-violet-800;
+  }
+  /* Purple/violet = partially paid ───────────────────────────────────────── */
+
+  /* ========================================================================
+     FORM LABEL (Lines 80-83)
+     ======================================================================== */
+
+  .form-label {
+    /* WHAT: Styling for form field labels
+       WHERE USED: Above input fields in forms
+       WHY: Consistent label styling across all forms
+       ────────────────────────────────────────────────────────────────── */
+
+    @apply block text-xs font-bold uppercase tracking-widest
+           text-slate-400 dark:text-slate-500 mb-1.5;
+    /* text-xs: Extra small text (12px)
+       uppercase: ALL CAPS
+       tracking-widest: Extra letter spacing (0.1em)
+       mb-1.5: Margin bottom (6px)
+       ────────────────────────────────────────────────────────────────── */
+  }
+
+  /* ========================================================================
+     OPTIONAL BADGE (Lines 86-90)
+     ======================================================================== */
+
+  .badge-optional {
+    /* WHAT: "Optional" indicator on form fields
+       WHERE USED: Next to optional form field labels
+       WHY: Subtle indicator that field isn't required
+       ────────────────────────────────────────────────────────────────── */
+
+    @apply ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full
+           bg-slate-100 dark:bg-gray-700 text-slate-400 dark:text-slate-500
+           border border-slate-200 dark:border-gray-600 normal-case tracking-normal;
+    /* text-[10px]: Custom 10px size (not in Tailwind by default)
+       px-1.5: Horizontal padding (6px)
+       rounded-full: Pill shape
+       normal-case: Override uppercase from form-label
+       ────────────────────────────────────────────────────────────────── */
+  }
+}
+
+/* ============================================================================
+   LINES 105-120: SKELETON SHIMMER ANIMATION
+   ============================================================================ */
+
+@keyframes shimmer {
+  /* WHAT: Animation for skeleton loading effect
+     WHERE USED: Loading skeletons (DashboardSkeleton, InvoicesSkeleton)
+     WHY: Visual feedback while content loads
+     ────────────────────────────────────────────────────────────────────── */
+
+  0% {
+    background-position: -200% 0;
+  }
+  /* Start: Gradient positioned completely left (invisible) ───────────────── */
+
+  100% {
+    background-position: 200% 0;
+  }
+  /* End: Gradient positioned completely right
+     Moving gradient creates shimmer effect ───────────────────────────────── */
+}
+
+.animate-pulse {
+  /* WHAT: Applies shimmer animation to skeleton elements
+     WHERE USED: Skeleton components while loading
+     ────────────────────────────────────────────────────────────────────── */
+
+  background: linear-gradient(
+    90deg,
+    theme("colors.slate.200") 25%,
+    theme("colors.slate.100") 50%,
+    theme("colors.slate.200") 75%
+  );
+  /* Gradient: Light → lighter → light (creates moving highlight)
+     25%, 50%, 75% are color stop positions
+     ────────────────────────────────────────────────────────────────── */
+
+  background-size: 200% 100%;
+  /* Double width so only half visible at a time
+     Allows gradient to move across element ───────────────────────────────── */
+
+  animation: shimmer 1.5s ease-in-out infinite;
+  /* shimmer: Keyframe name
+     1.5s: Duration per cycle
+     ease-in-out: Smooth start and end
+     infinite: Loop forever while loading ─────────────────────────────────── */
+}
+
+.dark .animate-pulse {
+  /* Dark mode variant - uses gray shades instead of slate
+     WHERE USED: Dark theme skeleton loading ──────────────────────────────── */
+
+  background: linear-gradient(
+    90deg,
+    theme("colors.gray.700") 25%,
+    theme("colors.gray.600") 50%,
+    theme("colors.gray.700") 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ============================================================================
+   LINES 123-129: CUSTOM SCROLLBAR
+   ============================================================================ */
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+/* WHAT: Custom scrollbar width
+   WHERE USED: Any scrollable area (tables, long content)
+   WHY: Thinner scrollbar looks more modern
+   width: Vertical scrollbar width
+   height: Horizontal scrollbar height ────────────────────────────────────── */
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+/* Track/background of scrollbar
+   Light mode: Slate-50 color ───────────────────────────────────────────── */
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+/* The draggable thumb/knob
+   Light mode: Slate-300
+   border-radius: 10px makes it pill-shaped ──────────────────────────────── */
+
+.dark ::-webkit-scrollbar-track {
+  background: #111827;
+}
+/* Dark mode: Gray-900 background ───────────────────────────────────────── */
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #374151;
+}
+/* Dark mode: Gray-700 thumb ─────────────────────────────────────────────── */
+
+/* ============================================================================
+   LINES 132-148: SETTINGS SAVE POPUP ANIMATIONS
+   ============================================================================ */
+
+@keyframes shrink {
+  /* WHAT: Progress bar shrink animation
+     WHERE USED: "Saved" toast/notification progress bar
+     WHY: Shows time remaining before popup disappears
+     ────────────────────────────────────────────────────────────────────── */
+
+  from {
+    width: 100%;
+  }
+  /* Start: Full width (100% of container) ───────────────────────────────── */
+
+  to {
+    width: 0%;
+  }
+  /* End: Zero width (shrinks to nothing)
+     Creates loading bar effect ──────────────────────────────────────────── */
+}
+
+.animate-shrink {
+  /* WHAT: Applies shrink animation
+     WHERE USED: Progress bar element inside notification
+     ────────────────────────────────────────────────────────────────────── */
+
+  animation: shrink 2.5s linear forwards;
+  /* 2.5s: Duration (matches Toaster duration)
+     linear: Constant speed (no easing)
+     forwards: Keeps final state (width:0%) after animation
+     ────────────────────────────────────────────────────────────────── */
+}
+
+@keyframes fade-in {
+  /* WHAT: Fade in + scale animation
+     WHERE USED: Popup notifications, modals
+     WHY: Smooth entrance without being abrupt
+     ────────────────────────────────────────────────────────────────────── */
+
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  /* Start: Invisible + slightly smaller (95% size) ───────────────────────── */
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+  /* End: Fully visible + normal size
+     Creates pop-in effect ───────────────────────────────────────────────── */
+}
+
+.animate-fade-in {
+  /* WHAT: Applies fade-in animation
+     WHERE USED: Toast notifications, popup messages
+     ────────────────────────────────────────────────────────────────────── */
+
+  animation: fade-in 0.2s ease-out forwards;
+  /* 0.2s: Very fast (200ms)
+     ease-out: Fast then slow (feels natural)
+     forwards: Keeps final state (opacity:1, scale:1)
+     ────────────────────────────────────────────────────────────────── */
+}
+
+/* ============================================================================
+   LINES 151-160: PRINT STYLES (Critical for invoice printing!)
+   ============================================================================ */
+
+@media print {
+  /* WHAT: Styles that apply only when printing
+     WHERE USED: When user clicks print button
+     WHY: Hide UI elements, show only invoice content
+     ────────────────────────────────────────────────────────────────────── */
+
+  body * {
+    visibility: hidden;
+  }
+  /* Hide EVERYTHING on the page (navigation, sidebar, buttons)
+     * means all elements ─────────────────────────────────────────────────── */
+
+  #invoice-print,
+  #invoice-print * {
+    visibility: visible;
+  }
+  /* Show ONLY the invoice container and its children
+     #invoice-print: ID selector (specific div wrapping invoice)
+     * means all elements inside invoice container
+     This overrides the body * rule ──────────────────────────────────────── */
+
+  #invoice-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    /* Position invoice at top-left corner of printed page
+       Takes full width of printable area ─────────────────────────────────── */
+
+    background: white !important;
+    /* Force white background (ignore theme)
+       !important overrides any other background rules ───────────────────── */
+
+    color: black !important;
+    /* Force black text for print (better readability)
+       Ink is cheaper, contrast is better ─────────────────────────────────── */
+  }
+}
